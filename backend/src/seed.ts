@@ -1,6 +1,9 @@
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 import { Event } from './models/Event';
+import { User } from './models/User';
 
 dotenv.config();
 
@@ -15,7 +18,7 @@ const initialEvents = [
   {
     title: 'Yapay Zeka ve Veri Bilimi Zirvesi',
     category: 'Seminer',
-    date: '01-12-2026', // Gelecek tarih 1
+    date: '10-12-2026', // Gelecek tarih 1
     location: 'Merkez Konferans Salonu',
     description: 'Sektör uzmanlarıyla üretken yapay zeka modelleri ve kariyer fırsatları.'
   },
@@ -56,9 +59,24 @@ const seedDatabase = async () => {
 
     await mongoose.connect(uri);
     await Event.deleteMany({});
-    await Event.insertMany(initialEvents);
+    await User.deleteMany({});
 
-    console.log('6 etkinlik veritabanına başarıyla eklendi!');
+    const randomPass = crypto.randomBytes(16).toString('hex');
+    const passwordHash = await bcrypt.hash(randomPass, 10);
+    const seedUser = await User.create({
+      name: 'Seed Kullanıcı',
+      email: 'seed@kampus.edu.tr',
+      passwordHash,
+    });
+
+    const eventsWithOwner = initialEvents.map((event) => ({
+      ...event,
+      owner: seedUser._id,
+    }));
+
+    await Event.insertMany(eventsWithOwner);
+
+    console.log('1 seed kullanıcısı ve 6 etkinlik veritabanına başarıyla eklendi!');
     process.exit(0);
   } catch (error) {
     console.error('Seed hatası:', error);

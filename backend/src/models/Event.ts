@@ -20,6 +20,7 @@ export interface IEvent extends Document {
   location: string;
   description?: string;
   capacity?: number;
+  owner: mongoose.Types.ObjectId;
 }
 
 const eventSchema = new Schema<IEvent>(
@@ -72,6 +73,11 @@ const eventSchema = new Schema<IEvent>(
       type: Number,
       min: [1, 'Kapasite en az 1 olmalıdır'],
       default: 50,
+    },
+    owner: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Etkinlik sahibi zorunludur'],
     },
   },
   {
